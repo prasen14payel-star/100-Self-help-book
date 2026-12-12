@@ -1,0 +1,6 @@
+{
+  "name": "100+ Self Development E-Book",
+  "description": "A curated bilingual showcase of 111 classic self-development, mindset, finance, leadership, and literature books.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
