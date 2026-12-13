@@ -8,15 +8,16 @@ import {
 } from '../services/coverResolver';
 import { ArtisticBookCover } from './ArtisticBookCover';
 
+const RAZORPAY_URL = 'https://pages.razorpay.com/pl_UBYhdL0ZIVBjKu/view';
+
 interface BookCardProps {
   book: BookItem;
   editionOffset: number;
   eager?: boolean;
-  onSelect: (book: BookItem, activeCoverUrl: string | null) => void;
 }
 
-export function BookCard({ book, editionOffset, eager = false, onSelect }: BookCardProps) {
-  const cardRef = useRef<HTMLButtonElement | null>(null);
+export function BookCard({ book, editionOffset, eager = false }: BookCardProps) {
+  const cardRef = useRef<HTMLAnchorElement | null>(null);
   const isMountedRef = useRef(true);
   const [shouldFetch, setShouldFetch] = useState(eager);
   const [candidates, setCandidates] = useState<string[]>(() => {
@@ -107,14 +108,13 @@ export function BookCard({ book, editionOffset, eager = false, onSelect }: BookC
 
   return (
     <article className="min-w-0">
-      <button
+      <a
         ref={cardRef}
-        type="button"
-        onClick={() => onSelect(book, imageReady ? activeUrl : null)}
+        href={RAZORPAY_URL}
         aria-label={`${book.id}. ${book.bengaliTitle} — ${book.author}`}
-        className="group block w-full min-w-0 cursor-pointer text-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8A6B32] focus-visible:ring-offset-2 focus-visible:ring-offset-[#FAFAFA] rounded-[4px] sm:rounded-md"
+        className="group block w-full min-w-0 cursor-pointer text-center no-underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8A6B32] focus-visible:ring-offset-2 focus-visible:ring-offset-[#FAFAFA] rounded-[4px] sm:rounded-md"
       >
-        <div className="book-elevation relative aspect-[2/3] w-full overflow-hidden rounded-[4px] bg-[#EAEAE6] transition-transform duration-200 ease-out group-hover:-translate-y-1 sm:rounded-md md:rounded-lg">
+        <div className="book-elevation relative aspect-[2/3] w-full overflow-hidden rounded-[4px] bg-[#EAEAE6] transition-transform duration-200 ease-out group-hover:scale-[1.03] group-hover:-translate-y-1 sm:rounded-md md:rounded-lg">
           <ArtisticBookCover book={book} size="grid" />
 
           {activeUrl && (
@@ -154,7 +154,7 @@ export function BookCard({ book, editionOffset, eager = false, onSelect }: BookC
         <p className="mt-0.5 hidden truncate text-center text-[11px] font-normal text-[#5A5D64] sm:block md:text-xs">
           {book.author}
         </p>
-      </button>
+      </a>
     </article>
   );
 }

@@ -1,18 +1,13 @@
 import { useMemo, useState } from 'react';
 import { Search, X } from 'lucide-react';
-import { BOOKS, EDITION_OFFSETS, type BookItem } from './data/books';
+import { BOOKS, EDITION_OFFSETS } from './data/books';
 import { BookCard } from './components/BookCard';
-import { BookPreviewModal } from './components/BookPreviewModal';
 
 const HERO_IMAGE_PATH = '/src/assets/images/hero_library_editorial_1797052267042.jpg';
 
 export default function App() {
   const [query, setQuery] = useState('');
   const [heroImageFailed, setHeroImageFailed] = useState(false);
-  const [selectedBook, setSelectedBook] = useState<{
-    book: BookItem;
-    coverUrl: string | null;
-  } | null>(null);
 
   const normalizedQuery = query.trim().toLowerCase();
 
@@ -126,9 +121,6 @@ export default function App() {
                 book={book}
                 editionOffset={EDITION_OFFSETS.get(book.id) ?? 0}
                 eager={book.id <= 16}
-                onSelect={(clickedBook, activeCoverUrl) =>
-                  setSelectedBook({ book: clickedBook, coverUrl: activeCoverUrl })
-                }
               />
             ))}
           </div>
@@ -162,12 +154,6 @@ export default function App() {
           </p>
         </div>
       </footer>
-
-      <BookPreviewModal
-        book={selectedBook?.book ?? null}
-        coverUrl={selectedBook?.coverUrl ?? null}
-        onClose={() => setSelectedBook(null)}
-      />
     </div>
   );
 }
