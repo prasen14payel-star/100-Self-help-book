@@ -1,16 +1,18 @@
+import type { BespokeCoverVariant } from '../components/BespokeAuthorCover';
+
 export interface BookItem {
   id: number;
   bengaliTitle: string;
   englishSearchQuery: string;
   author: string;
-  customCoverUrl?: string;
+  bespokeVariant?: BespokeCoverVariant;
 }
 
 export const BOOKS: readonly BookItem[] = [
-  { id: 1, bengaliTitle: 'The Call of the Soul', englishSearchQuery: 'The Call of the Soul', author: 'Prasenjit Biswas', customCoverUrl: '/w30UWpjtRxmRbX2N.jpg' },
-  { id: 2, bengaliTitle: 'Change Habit Change Life', englishSearchQuery: 'Change Habit Change Life', author: 'Prasenjit Biswas', customCoverUrl: '/2b90d500.jpg' },
-  { id: 3, bengaliTitle: 'The Best Practice in Life', englishSearchQuery: 'The Best Practice in Life', author: 'Prasenjit Biswas', customCoverUrl: '/w3QEaFFkEt.jpg' },
-  { id: 4, bengaliTitle: 'How to Earn Money', englishSearchQuery: 'How to Earn Money', author: 'Prasenjit Biswas', customCoverUrl: '/1xjpgx371ab8.jpg' },
+  { id: 1, bengaliTitle: 'The Call of the Soul', englishSearchQuery: 'The Call of the Soul', author: 'Prasenjit Biswas', bespokeVariant: 'soul' },
+  { id: 2, bengaliTitle: 'Change Habit Change Life', englishSearchQuery: 'Change Habit Change Life', author: 'Prasenjit Biswas', bespokeVariant: 'habit' },
+  { id: 3, bengaliTitle: 'The Best Practice in Life', englishSearchQuery: 'The Best Practice in Life', author: 'Prasenjit Biswas', bespokeVariant: 'practice' },
+  { id: 4, bengaliTitle: 'How to Earn Money', englishSearchQuery: 'How to Earn Money', author: 'Prasenjit Biswas', bespokeVariant: 'wealth' },
   { id: 5, bengaliTitle: 'থিঙ্ক অ্যান্ড গ্রো রিচ', englishSearchQuery: 'Think and Grow Rich', author: 'Napoleon Hill' },
   { id: 6, bengaliTitle: 'রিচ ড্যাড পুওর ড্যাড', englishSearchQuery: 'Rich Dad Poor Dad', author: 'Robert T. Kiyosaki' },
   { id: 7, bengaliTitle: 'মানুষ যেভাবে ভাবে', englishSearchQuery: 'As a Man Thinketh', author: 'James Allen' },

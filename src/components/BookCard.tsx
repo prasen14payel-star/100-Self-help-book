@@ -7,6 +7,7 @@ import {
   resolveSecondaryOpenLibraryCovers,
 } from '../services/coverResolver';
 import { ArtisticBookCover } from './ArtisticBookCover';
+import { BespokeAuthorCover } from './BespokeAuthorCover';
 
 const RAZORPAY_URL = 'https://pages.razorpay.com/pl_UBYhdL0ZIVBjKu/view';
 
@@ -19,11 +20,10 @@ interface BookCardProps {
 export function BookCard({ book, editionOffset, eager = false }: BookCardProps) {
   const cardRef = useRef<HTMLAnchorElement | null>(null);
   const isMountedRef = useRef(true);
+  const hasBespokeCover = Boolean(book.bespokeVariant);
   const [shouldFetch, setShouldFetch] = useState(eager);
   const [candidates, setCandidates] = useState<string[]>(() => {
-    if (book.customCoverUrl) {
-      return [book.customCoverUrl];
-    }
+    if (hasBespokeCover) return [];
     const cached = getCachedBookCovers(book);
     return cached ? orderCandidatesForEdition(cached, editionOffset) : [];
   });
@@ -39,7 +39,7 @@ export function BookCard({ book, editionOffset, eager = false }: BookCardProps) 
   }, []);
 
   useEffect(() => {
-    if (shouldFetch || book.customCoverUrl) return;
+    if (shouldFetch || hasBespokeCover) return;
     const node = cardRef.current;
     if (!node || typeof IntersectionObserver === 'undefined') {
       setShouldFetch(true);
@@ -58,10 +58,10 @@ export function BookCard({ book, editionOffset, eager = false }: BookCardProps) 
 
     observer.observe(node);
     return () => observer.disconnect();
-  }, [shouldFetch, book.customCoverUrl]);
+  }, [shouldFetch, hasBespokeCover]);
 
   useEffect(() => {
-    if (book.customCoverUrl || !shouldFetch || candidates.length > 0) return;
+    if (hasBespokeCover || !shouldFetch || candidates.length > 0) return;
     let cancelled = false;
     const priority = eager ? 10 : 1;
 
@@ -74,20 +74,16 @@ export function BookCard({ book, editionOffset, eager = false }: BookCardProps) 
     return () => {
       cancelled = true;
     };
-  }, [shouldFetch, candidates.length, book, editionOffset, eager]);
+  }, [hasBespokeCover, shouldFetch, candidates.length, book, editionOffset, eager]);
 
-  const activeUrl = candidateIndex < candidates.length ? candidates[candidateIndex] : null;
+  const activeUrl =
+    !hasBespokeCover && candidateIndex < candidates.length ? candidates[candidateIndex] : null;
 
   const advanceCandidate = () => {
     setImageReady(false);
     const nextIndex = candidateIndex + 1;
     if (nextIndex < candidates.length) {
       setCandidateIndex(nextIndex);
-      return;
-    }
-
-    if (book.customCoverUrl) {
-      setCandidateIndex(candidates.length);
       return;
     }
 
@@ -123,7 +119,11 @@ export function BookCard({ book, editionOffset, eager = false }: BookCardProps) 
         className="group block w-full min-w-0 cursor-pointer text-center no-underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8A6B32] focus-visible:ring-offset-2 focus-visible:ring-offset-[#FAFAFA] rounded-[4px] sm:rounded-md"
       >
         <div className="book-elevation relative aspect-[2/3] w-full overflow-hidden rounded-[4px] bg-[#EAEAE6] transition-transform duration-200 ease-out group-hover:scale-[1.03] group-hover:-translate-y-1 sm:rounded-md md:rounded-lg">
-          <ArtisticBookCover book={book} size="grid" />
+          {book.bespokeVariant ? (
+            <BespokeAuthorCover book={book} variant={book.bespokeVariant} />
+          ) : (
+            <ArtisticBookCover book={book} size="grid" />
+          )}
 
           {activeUrl && (
             <img
@@ -135,14 +135,6 @@ export function BookCard({ book, editionOffset, eager = false }: BookCardProps) 
               onLoad={(event) => {
                 const { naturalWidth, naturalHeight } = event.currentTarget;
                 const aspect = naturalHeight > 0 ? naturalWidth / naturalHeight : 0;
-                if (book.customCoverUrl) {
-                  if (naturalWidth > 0 && naturalHeight > 0) {
-                    setImageReady(true);
-                  } else {
-                    advanceCandidate();
-                  }
-                  return;
-                }
                 // Reject tiny 1px trackers or malformed placeholder stubs.
                 if (naturalWidth >= 60 && naturalHeight >= 80 && aspect >= 0.42 && aspect <= 0.96) {
                   setImageReady(true);
