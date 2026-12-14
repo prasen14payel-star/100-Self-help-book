@@ -21,6 +21,9 @@ export function BookCard({ book, editionOffset, eager = false }: BookCardProps) 
   const isMountedRef = useRef(true);
   const [shouldFetch, setShouldFetch] = useState(eager);
   const [candidates, setCandidates] = useState<string[]>(() => {
+    if (book.customCoverUrl) {
+      return [book.customCoverUrl];
+    }
     const cached = getCachedBookCovers(book);
     return cached ? orderCandidatesForEdition(cached, editionOffset) : [];
   });
@@ -36,7 +39,7 @@ export function BookCard({ book, editionOffset, eager = false }: BookCardProps) 
   }, []);
 
   useEffect(() => {
-    if (shouldFetch) return;
+    if (shouldFetch || book.customCoverUrl) return;
     const node = cardRef.current;
     if (!node || typeof IntersectionObserver === 'undefined') {
       setShouldFetch(true);
@@ -55,10 +58,10 @@ export function BookCard({ book, editionOffset, eager = false }: BookCardProps) 
 
     observer.observe(node);
     return () => observer.disconnect();
-  }, [shouldFetch]);
+  }, [shouldFetch, book.customCoverUrl]);
 
   useEffect(() => {
-    if (!shouldFetch || candidates.length > 0) return;
+    if (book.customCoverUrl || !shouldFetch || candidates.length > 0) return;
     let cancelled = false;
     const priority = eager ? 10 : 1;
 
@@ -80,6 +83,11 @@ export function BookCard({ book, editionOffset, eager = false }: BookCardProps) 
     const nextIndex = candidateIndex + 1;
     if (nextIndex < candidates.length) {
       setCandidateIndex(nextIndex);
+      return;
+    }
+
+    if (book.customCoverUrl) {
+      setCandidateIndex(candidates.length);
       return;
     }
 
@@ -127,6 +135,14 @@ export function BookCard({ book, editionOffset, eager = false }: BookCardProps) 
               onLoad={(event) => {
                 const { naturalWidth, naturalHeight } = event.currentTarget;
                 const aspect = naturalHeight > 0 ? naturalWidth / naturalHeight : 0;
+                if (book.customCoverUrl) {
+                  if (naturalWidth > 0 && naturalHeight > 0) {
+                    setImageReady(true);
+                  } else {
+                    advanceCandidate();
+                  }
+                  return;
+                }
                 // Reject tiny 1px trackers or malformed placeholder stubs.
                 if (naturalWidth >= 60 && naturalHeight >= 80 && aspect >= 0.42 && aspect <= 0.96) {
                   setImageReady(true);

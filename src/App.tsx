@@ -41,12 +41,30 @@ export default function App() {
 
         <div className="relative mx-auto max-w-4xl px-4 py-12 text-center sm:px-8 sm:py-16 md:py-20">
           <p className="text-xs font-medium tracking-wider text-[#D4BE92] sm:text-sm">
-            Curated Reading Collection · <span className="tabular-nums">111</span> Volumes
+            Curated Reading Collection · <span className="tabular-nums">{BOOKS.length}</span> Volumes
           </p>
 
           <h1 className="mt-3 font-display text-[2.25rem] font-semibold leading-[1.08] tracking-tight text-white text-balance sm:mt-4 sm:text-5xl md:text-6xl">
             100+ Self Development E-Book
           </h1>
+
+          {/* Golden-Bordered Highlight Offer Banner */}
+          <a
+            href="https://pages.razorpay.com/pl_UBYhdL0ZIVBjKu/view"
+            className="mx-auto mt-6 block max-w-2xl cursor-pointer rounded-xl border border-amber-400/70 bg-gradient-to-r from-amber-950/80 via-amber-900/55 to-amber-950/80 px-4 py-4 text-center no-underline shadow-[0_0_28px_-4px_rgba(245,158,11,0.42)] transition-transform duration-200 ease-out hover:scale-[1.01] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-300 sm:mt-7 sm:px-6 sm:py-5"
+          >
+            <span className="inline-block rounded-md border border-amber-300/60 bg-gradient-to-r from-amber-500/30 via-yellow-500/25 to-amber-500/30 px-3 py-1 text-[11px] font-bold tracking-wider text-amber-200 sm:text-xs">
+              🎉 LIFETIME ACCESS • JUST ₹199 ONCE
+            </span>
+
+            <p className="mt-3 text-sm font-bold leading-relaxed text-amber-300 sm:text-base md:text-[17px]">
+              🔥 মাত্র ₹১৯৯ এককালীন পেমেন্ট — আজীবন অ্যাক্সেস পান ১০০+ সেরা ই-বুকের লাইফটাইম লাইব্রেরিতে!
+            </p>
+
+            <p className="mt-1.5 text-xs font-semibold leading-relaxed text-white sm:text-sm md:text-[15px]">
+              ⚡ Limited Time Offer: Get Lifetime Access to 100+ Self-Development E-Books for Just ₹199 (One-Time Payment)!
+            </p>
+          </a>
 
           <div
             aria-hidden="true"
@@ -150,7 +168,7 @@ export default function App() {
             100+ Self Development E-Book
           </p>
           <p className="text-xs text-[#666970] tabular-nums">
-            Complete showcase · 111 books
+            Complete showcase · {BOOKS.length} books
           </p>
         </div>
       </footer>
