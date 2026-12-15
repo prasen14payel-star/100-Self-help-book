@@ -1,13 +1,18 @@
 import { useMemo, useState } from 'react';
 import { Search, X } from 'lucide-react';
-import { BOOKS, EDITION_OFFSETS } from './data/books';
+import { BOOKS, EDITION_OFFSETS, type BookItem } from './data/books';
 import { BookCard } from './components/BookCard';
+import { WhatsAppOfferModal } from './components/WhatsAppOfferModal';
 
 const HERO_IMAGE_PATH = '/src/assets/images/hero_library_editorial_1797052267042.jpg';
 
 export default function App() {
   const [query, setQuery] = useState('');
   const [heroImageFailed, setHeroImageFailed] = useState(false);
+  const [selectedBook, setSelectedBook] = useState<{
+    book: BookItem;
+    coverUrl: string | null;
+  } | null>(null);
 
   const normalizedQuery = query.trim().toLowerCase();
 
@@ -48,11 +53,8 @@ export default function App() {
             100+ Self Development E-Book
           </h1>
 
-          {/* Golden-Bordered Highlight Offer Banner */}
-          <a
-            href="https://pages.razorpay.com/pl_UBYhdL0ZIVBjKu/view"
-            className="mx-auto mt-6 block max-w-2xl cursor-pointer rounded-xl border border-amber-400/70 bg-gradient-to-r from-amber-950/80 via-amber-900/55 to-amber-950/80 px-4 py-4 text-center no-underline shadow-[0_0_28px_-4px_rgba(245,158,11,0.42)] transition-transform duration-200 ease-out hover:scale-[1.01] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-300 sm:mt-7 sm:px-6 sm:py-5"
-          >
+          {/* Golden-Bordered Highlight Offer Banner (no external redirect) */}
+          <div className="mx-auto mt-6 max-w-2xl rounded-xl border border-amber-400/70 bg-gradient-to-r from-amber-950/80 via-amber-900/55 to-amber-950/80 px-4 py-4 text-center shadow-[0_0_28px_-4px_rgba(245,158,11,0.42)] sm:mt-7 sm:px-6 sm:py-5">
             <span className="inline-block rounded-md border border-amber-300/60 bg-gradient-to-r from-amber-500/30 via-yellow-500/25 to-amber-500/30 px-3 py-1 text-[11px] font-bold tracking-wider text-amber-200 sm:text-xs">
               🎉 LIFETIME ACCESS • JUST ₹199 ONCE
             </span>
@@ -64,7 +66,7 @@ export default function App() {
             <p className="mt-1.5 text-xs font-semibold leading-relaxed text-white sm:text-sm md:text-[15px]">
               ⚡ Limited Time Offer: Get Lifetime Access to 100+ Self-Development E-Books for Just ₹199 (One-Time Payment)!
             </p>
-          </a>
+          </div>
 
           <div
             aria-hidden="true"
@@ -139,6 +141,9 @@ export default function App() {
                 book={book}
                 editionOffset={EDITION_OFFSETS.get(book.id) ?? 0}
                 eager={book.id <= 16}
+                onSelect={(clickedBook, activeCoverUrl) =>
+                  setSelectedBook({ book: clickedBook, coverUrl: activeCoverUrl })
+                }
               />
             ))}
           </div>
@@ -172,6 +177,12 @@ export default function App() {
           </p>
         </div>
       </footer>
+
+      <WhatsAppOfferModal
+        book={selectedBook?.book ?? null}
+        coverUrl={selectedBook?.coverUrl ?? null}
+        onClose={() => setSelectedBook(null)}
+      />
     </div>
   );
 }

@@ -7,23 +7,19 @@ import {
   resolveSecondaryOpenLibraryCovers,
 } from '../services/coverResolver';
 import { ArtisticBookCover } from './ArtisticBookCover';
-import { BespokeAuthorCover } from './BespokeAuthorCover';
-
-const RAZORPAY_URL = 'https://pages.razorpay.com/pl_UBYhdL0ZIVBjKu/view';
 
 interface BookCardProps {
   book: BookItem;
   editionOffset: number;
   eager?: boolean;
+  onSelect: (book: BookItem, activeCoverUrl: string | null) => void;
 }
 
-export function BookCard({ book, editionOffset, eager = false }: BookCardProps) {
-  const cardRef = useRef<HTMLAnchorElement | null>(null);
+export function BookCard({ book, editionOffset, eager = false, onSelect }: BookCardProps) {
+  const cardRef = useRef<HTMLButtonElement | null>(null);
   const isMountedRef = useRef(true);
-  const hasBespokeCover = Boolean(book.bespokeVariant);
   const [shouldFetch, setShouldFetch] = useState(eager);
   const [candidates, setCandidates] = useState<string[]>(() => {
-    if (hasBespokeCover) return [];
     const cached = getCachedBookCovers(book);
     return cached ? orderCandidatesForEdition(cached, editionOffset) : [];
   });
@@ -39,7 +35,7 @@ export function BookCard({ book, editionOffset, eager = false }: BookCardProps) 
   }, []);
 
   useEffect(() => {
-    if (shouldFetch || hasBespokeCover) return;
+    if (shouldFetch) return;
     const node = cardRef.current;
     if (!node || typeof IntersectionObserver === 'undefined') {
       setShouldFetch(true);
@@ -58,10 +54,10 @@ export function BookCard({ book, editionOffset, eager = false }: BookCardProps) 
 
     observer.observe(node);
     return () => observer.disconnect();
-  }, [shouldFetch, hasBespokeCover]);
+  }, [shouldFetch]);
 
   useEffect(() => {
-    if (hasBespokeCover || !shouldFetch || candidates.length > 0) return;
+    if (!shouldFetch || candidates.length > 0) return;
     let cancelled = false;
     const priority = eager ? 10 : 1;
 
@@ -74,10 +70,9 @@ export function BookCard({ book, editionOffset, eager = false }: BookCardProps) 
     return () => {
       cancelled = true;
     };
-  }, [hasBespokeCover, shouldFetch, candidates.length, book, editionOffset, eager]);
+  }, [shouldFetch, candidates.length, book, editionOffset, eager]);
 
-  const activeUrl =
-    !hasBespokeCover && candidateIndex < candidates.length ? candidates[candidateIndex] : null;
+  const activeUrl = candidateIndex < candidates.length ? candidates[candidateIndex] : null;
 
   const advanceCandidate = () => {
     setImageReady(false);
@@ -112,18 +107,15 @@ export function BookCard({ book, editionOffset, eager = false }: BookCardProps) 
 
   return (
     <article className="min-w-0">
-      <a
+      <button
         ref={cardRef}
-        href={RAZORPAY_URL}
+        type="button"
+        onClick={() => onSelect(book, imageReady ? activeUrl : null)}
         aria-label={`${book.id}. ${book.bengaliTitle} — ${book.author}`}
-        className="group block w-full min-w-0 cursor-pointer text-center no-underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8A6B32] focus-visible:ring-offset-2 focus-visible:ring-offset-[#FAFAFA] rounded-[4px] sm:rounded-md"
+        className="group block w-full min-w-0 cursor-pointer text-center focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8A6B32] focus-visible:ring-offset-2 focus-visible:ring-offset-[#FAFAFA] rounded-[4px] sm:rounded-md"
       >
         <div className="book-elevation relative aspect-[2/3] w-full overflow-hidden rounded-[4px] bg-[#EAEAE6] transition-transform duration-200 ease-out group-hover:scale-[1.03] group-hover:-translate-y-1 sm:rounded-md md:rounded-lg">
-          {book.bespokeVariant ? (
-            <BespokeAuthorCover book={book} variant={book.bespokeVariant} />
-          ) : (
-            <ArtisticBookCover book={book} size="grid" />
-          )}
+          <ArtisticBookCover book={book} size="grid" />
 
           {activeUrl && (
             <img
@@ -162,7 +154,7 @@ export function BookCard({ book, editionOffset, eager = false }: BookCardProps) 
         <p className="mt-0.5 hidden truncate text-center text-[11px] font-normal text-[#5A5D64] sm:block md:text-xs">
           {book.author}
         </p>
-      </a>
+      </button>
     </article>
   );
 }
